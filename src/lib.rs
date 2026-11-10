@@ -24,7 +24,8 @@ pub mod aliases;
 use core::borrow::Borrow;
 
 use maplike::abc::{Container, Keyed};
-use maplike::ops::{Clear, Get, Insert, Modify, Put, Remove, WithOne};
+use maplike::ctors::WithOne;
+use maplike::ops::{Clear, Get, Insert, Modify, Put, Remove};
 
 /// Many-to-many bidirectional map made of two antiparallel maps.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
