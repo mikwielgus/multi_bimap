@@ -27,6 +27,8 @@ use maplike::abc::{Container, Keyed};
 use maplike::ctors::WithOne;
 use maplike::ops::{Clear, Get, Insert, Modify, Put, Remove};
 
+pub use maplike;
+
 /// Many-to-many bidirectional map made of two antiparallel maps.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
