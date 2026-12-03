@@ -22,6 +22,7 @@ extern crate alloc;
 pub mod aliases;
 
 use core::borrow::Borrow;
+use core::iter::FromIterator;
 
 use maplike::abc::{Container, Keyed};
 use maplike::ctors::WithOne;
@@ -377,6 +378,36 @@ where
     }
 }
 
+impl<L2R, R2L> FromIterator<(<L2R as Keyed>::Key, <R2L as Keyed>::Key)> for MultiBimap<L2R, R2L>
+where
+    L2R: Keyed + Default,
+    R2L: Keyed + Default,
+    L2R: Get<<L2R as Keyed>::Key>
+        + Insert<<L2R as Keyed>::Key>
+        + Modify<<L2R as Keyed>::Key>
+        + Remove<<L2R as Keyed>::Key>,
+    R2L: Get<<R2L as Keyed>::Key>
+        + Insert<<R2L as Keyed>::Key>
+        + Modify<<R2L as Keyed>::Key>
+        + Remove<<R2L as Keyed>::Key>,
+    <L2R as Container>::Value: WithOne<<R2L as Keyed>::Key> + Put<<R2L as Keyed>::Key>,
+    <R2L as Container>::Value: WithOne<<L2R as Keyed>::Key> + Put<<L2R as Keyed>::Key>,
+    <L2R as Keyed>::Key: Clone + PartialEq,
+    <R2L as Keyed>::Key: Clone + PartialEq,
+{
+    fn from_iter<I: IntoIterator<Item = (<L2R as Keyed>::Key, <R2L as Keyed>::Key)>>(
+        iter: I,
+    ) -> Self {
+        let mut bimap = MultiBimap::new();
+
+        for (left, right) in iter {
+            bimap.insert(left, right);
+        }
+
+        bimap
+    }
+}
+
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;
@@ -458,4 +489,6 @@ mod tests {
         assert!(m.get_by_left("Poland").is_none());
         assert_eq!(m.get_by_right("Warsaw"), Some(&One::new("Lithuania")));
     }
+
+    // TODO: iterator tests.
 }
