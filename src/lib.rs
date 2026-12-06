@@ -378,6 +378,35 @@ where
     }
 }
 
+impl<L2R, R2L> Extend<(<L2R as Keyed>::Key, <R2L as Keyed>::Key)> for MultiBimap<L2R, R2L>
+where
+    L2R: Keyed + Default,
+    R2L: Keyed + Default,
+    L2R: Get<<L2R as Keyed>::Key>
+        + Insert<<L2R as Keyed>::Key>
+        + Modify<<L2R as Keyed>::Key>
+        + Remove<<L2R as Keyed>::Key>,
+    R2L: Get<<R2L as Keyed>::Key>
+        + Insert<<R2L as Keyed>::Key>
+        + Modify<<R2L as Keyed>::Key>
+        + Remove<<R2L as Keyed>::Key>,
+    <L2R as Container>::Value:
+        maplike::ctors::WithOne<<R2L as Keyed>::Key> + Put<<R2L as Keyed>::Key>,
+    <R2L as Container>::Value:
+        maplike::ctors::WithOne<<L2R as Keyed>::Key> + Put<<L2R as Keyed>::Key>,
+    <L2R as Keyed>::Key: Clone + PartialEq,
+    <R2L as Keyed>::Key: Clone + PartialEq,
+{
+    fn extend<I: IntoIterator<Item = (<L2R as Keyed>::Key, <R2L as Keyed>::Key)>>(
+        &mut self,
+        iter: I,
+    ) {
+        for (left, right) in iter {
+            self.insert(left, right);
+        }
+    }
+}
+
 impl<L2R, R2L> FromIterator<(<L2R as Keyed>::Key, <R2L as Keyed>::Key)> for MultiBimap<L2R, R2L>
 where
     L2R: Keyed + Default,
